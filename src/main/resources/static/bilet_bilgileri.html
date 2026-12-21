@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX Bilet Bilgileri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="bilet_bilgileri_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="/index.html">Ana Sayfa</a>
+            <a href="/hakkimizda.html">Hakkında</a>
+            <a href="/iletisim.html">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <div class="content-container">
+            <!-- Sol Tarafta Tarih ve Saat Seçimi -->
+            <div class="left-section">
+                <div class="date-selection">
+                    <h2>Tarih</h2>
+                    <div class="date-buttons">
+                        <button class="date-btn">20 Ocak</button>
+                        <button class="date-btn">21 Ocak</button>
+                        <button class="date-btn">22 Ocak</button>
+                        <button class="date-btn">23 Ocak</button>
+                        <button class="date-btn active">24 Ocak</button>
+                        <button class="date-btn">25 Ocak</button>
+                    </div>
+                </div>
+                <div class="time-selection">
+                    <h2>Saat</h2>
+                    <div class="time-buttons">
+                        <button class="time-btn">15.30</button>
+                        <button class="time-btn active">16.00</button>
+                        <button class="time-btn">16.30</button>
+                        <button class="time-btn">17.00</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Tarafta Film Bilgileri -->
+            <div class="right-section">
+                <div class="movie-info">
+                    <img src="images/Deadpool_Wolverine 1.png" alt="Deadpool & Wolverine">
+                    <div class="movie-details">
+                        <h2>Deadpool & Wolverine</h2>
+                        <p>Süre: 2h 07m</p>
+                        <p>Tür: Aksiyon</p>
+                    </div>
+                </div>
+                <div class="ticket-info">
+                    <div class="ticket-details">
+                        <p><span>Tarih:</span> <span id="selected-date">24 Ocak 2025</span></p>
+                        <p><span>Saat:</span> <span id="selected-time">16:00</span></p>
+                    </div>
+                    <button id="continue-button">İlerle</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+		class TicketBooking {
+		    constructor() {
+		        this.loadMovieDetails();
+		        this.initDateTimeSelection();
+		    }
+
+		    loadMovieDetails() {
+		        // Backend'den seçilen film bilgilerini alıyoruz
+		        fetch('/api/movies/selected')
+		            .then(response => response.json())
+		            .then(data => {
+		                const movieInfoImage = document.querySelector('.movie-info img');
+		                const movieInfoTitle = document.querySelector('.movie-details h2');
+		                const durationElement = document.querySelector('.movie-details p:first-of-type');
+		                const genreElement = document.querySelector('.movie-details p:last-of-type');
+
+		                movieInfoImage.src = data.image;
+		                movieInfoTitle.textContent = data.movie;
+
+		                const movieDetails = {
+		                    'Deadpool & Wolverine': { duration: '2h 07m', genre: 'Aksiyon' },
+		                    'Kung Fu Panda 4': { duration: '1h 34m', genre: 'Animasyon' },
+		                    'Ters Yüz 2': { duration: '1h 36m', genre: 'Animasyon' },
+		                    'Maymunlar Cehennemi Yeni Krallık': { duration: '2h 25m', genre: 'Bilim Kurgu' },
+		                    'Joker İkili Delilik': { duration: '2h 02m', genre: 'Gerilim' },
+		                    'Çılgın Hırsız 4': { duration: '1h 30m', genre: 'Komedi' }
+		                };
+
+		                const details = movieDetails[data.movie] || { duration: 'Bilinmiyor', genre: 'Bilinmiyor' };
+		                durationElement.textContent = `Süre: ${details.duration}`;
+		                genreElement.textContent = `Tür: ${details.genre}`;
+		            });
+		    }
+
+		    initDateTimeSelection() {
+		        const dateBtns = document.querySelectorAll('.date-btn');
+		        const timeBtns = document.querySelectorAll('.time-btn');
+		        const continueBtn = document.getElementById('continue-button');
+		        const selectedDateEl = document.getElementById('selected-date');
+		        const selectedTimeEl = document.getElementById('selected-time');
+
+		        dateBtns.forEach(btn => {
+		            btn.addEventListener('click', () => {
+		                dateBtns.forEach(b => b.classList.remove('active'));
+		                btn.classList.add('active');
+		                selectedDateEl.textContent = btn.textContent + ' 2025';
+		            });
+		        });
+
+		        timeBtns.forEach(btn => {
+		            btn.addEventListener('click', () => {
+		                timeBtns.forEach(b => b.classList.remove('active'));
+		                btn.classList.add('active');
+		                selectedTimeEl.textContent = btn.textContent;
+		            });
+		        });
+
+		        continueBtn.addEventListener('click', () => {
+		            // Tarih ve saat bilgilerini backend'e gönderiyoruz
+		            const selectedDate = selectedDateEl.textContent;
+		            const selectedTime = selectedTimeEl.textContent;
+
+		            fetch('/api/datetime/select', {
+		                method: 'POST',
+		                headers: { 'Content-Type': 'application/json' },
+		                body: JSON.stringify({ date: selectedDate, time: selectedTime })
+		            }).then(response => {
+		                if (response.ok) {
+		                    window.location.href = '/koltuk_ekrani.html'; // Koltuk ekranına yönlendir
+		                } else {
+		                    alert('Tarih ve saat seçimi başarısız oldu.');
+		                }
+		            });
+		        });
+		    }
+		}
+
+		document.addEventListener('DOMContentLoaded', () => {
+		    if (document.querySelector('.movie-info')) {
+		        new TicketBooking();
+		    }
+		});
+
+	</script>
+</body>
+</html>

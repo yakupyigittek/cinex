@@ -1,0 +1,259 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    background-image: url('/images/arka_plan.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: white;
+}
+
+header {
+    width: 100%;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: transparent;
+    position: fixed;
+    top: 0;
+    z-index: 10;
+}
+
+header h1 {
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: white;
+}
+
+header nav {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-grow: 1;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 400;
+}
+
+header nav a:hover {
+    color: #1DE782;
+}
+
+.search-bar input {
+    width: 150px;
+    padding: 0.5rem;
+    border-radius: 20px;
+    border: 1px solid #333;
+    background-color: #1b3b29;
+    color: white;
+    outline: none;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+main {
+    padding: 6rem 2rem 2rem;
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: center;
+}
+
+.payment-container {
+    display: flex;
+    gap: 2rem;
+    width: 100%;
+}
+
+.booking-summary {
+    flex: 1;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 10px;
+    height: fit-content;
+}
+
+.booking-summary h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+}
+
+.summary-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.movie-preview {
+    display: flex;
+    gap: 1rem;
+}
+
+.movie-preview img {
+    width: 120px;
+    height: auto;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.movie-info {
+    flex: 1;
+}
+
+.movie-info h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.movie-info p {
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+    font-weight: 300;
+}
+
+.movie-info p span:first-child {
+    font-weight: 500;
+}
+
+.price-summary {
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    padding-top: 1rem;
+}
+
+.price-summary p {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.price-summary .total-amount {
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #1DE782;
+}
+
+.payment-form-container {
+    flex: 1;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 10px;
+}
+
+.payment-form-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+}
+
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.payment-method:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.payment-method input[type="radio"] {
+    cursor: pointer;
+}
+
+.payment-method span {
+    font-weight: 300;
+}
+
+.payment-details {
+    margin-bottom: 2rem;
+}
+
+.payment-details h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    font-weight: 400;
+}
+
+.payment-details input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1rem;
+    outline: none;
+}
+
+.payment-details input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.form-row input {
+    flex: 1;
+}
+
+.info-message {
+    padding: 1rem;
+    background-color: rgba(29, 231, 130, 0.1);
+    border-radius: 5px;
+    color: #1DE782;
+    font-weight: 300;
+}
+
+.pay-button {
+    width: 100%;
+    padding: 1rem;
+    background-color: #1DE782;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.pay-button:hover {
+    background-color: #1BD473;
+}
+
+@media (max-width: 768px) {
+    .payment-container {
+        flex-direction: column;
+    }
+}

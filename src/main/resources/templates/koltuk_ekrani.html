@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX Koltuk Seçimi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/main/resources/static/koltuk_ekrani_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="#">Sinema</a>
+            <a href="#">Hakkında</a>
+            <a href="#">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <h2 id="movie-title">Film Adı</h2>
+        <div class="seating-area">
+            <div class="seats">
+                <!-- Koltuklar JavaScript ile oluşturulacak -->
+            </div>
+            <div class="screen">X</div>
+        </div>
+        <div class="summary-actions">
+            <div class="summary">
+                <div>
+                    <p><span>TUTAR:</span></p>
+                    <p id="total-price">0 TL</p>
+                </div>
+                <div>
+                    <p><span>KOLTUK:</span></p>
+                    <p id="selected-seats">-</p>
+                </div>
+            </div>
+            <div class="actions">
+                <button id="back-button" onclick="goBack()">Geri</button>
+                <button id="continue-button">Ödemeye Devam</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+		class SeatSelection {
+		    constructor() {
+		        this.seatContainer = document.querySelector('.seats');
+		        this.selectedSeats = document.getElementById('selected-seats');
+		        this.totalPrice = document.getElementById('total-price');
+		        this.movieTitle = document.getElementById('movie-title');
+		        this.seatPrice = 100;
+
+		        this.initSeatSelection();
+		        this.loadMovieTitle();
+		    }
+
+		    loadMovieTitle() {
+		        fetch('/api/movies/selected')
+		            .then(response => response.json())
+		            .then(data => {
+		                this.movieTitle.textContent = data.movie || 'Film Adı Bulunamadı';
+		            });
+		    }
+
+		    initSeatSelection() {
+		        this.createSeats(6, 10);
+		    }
+
+		    createSeats(rows, cols) {
+		        for (let row = 0; row < rows; row++) {
+		            for (let col = 0; col < cols; col++) {
+		                const seat = document.createElement('div');
+		                seat.classList.add('seat');
+		                seat.dataset.seat = `${String.fromCharCode(65 + row)}${col + 1}`;
+		                seat.textContent = `${String.fromCharCode(65 + row)}${col + 1}`;
+		                seat.addEventListener('click', (event) => this.toggleSeatSelection(event));
+		                this.seatContainer.appendChild(seat);
+		            }
+		        }
+		    }
+
+		    toggleSeatSelection(event) {
+		        const seat = event.target;
+		        const seatNumber = seat.dataset.seat;
+
+		        if (seat.classList.contains('occupied')) return;
+
+		        const isAdd = !seat.classList.contains('selected');
+		        seat.classList.toggle('selected');
+
+		        fetch('/api/seats/select', {
+		            method: 'POST',
+		            headers: { 'Content-Type': 'application/json' },
+		            body: JSON.stringify({ seatNumber, add: isAdd })
+		        }).then(() => this.updateSummary());
+		    }
+
+		    updateSummary() {
+		        fetch('/api/seats/summary')
+		            .then(response => response.json())
+		            .then(data => {
+		                this.selectedSeats.textContent = data.selectedSeats.join(', ') || '-';
+		                this.totalPrice.textContent = `${data.totalPrice} TL`;
+		            });
+		    }
+		}
+
+		document.addEventListener('DOMContentLoaded', () => {
+		    if (document.getElementById('movie-title')) {
+		        new SeatSelection();
+		    }
+		});
+
+		function goBack() {
+		    window.history.back();
+		}
+
+	</script>
+</body>
+</html>

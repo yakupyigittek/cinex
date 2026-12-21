@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX - Rezervasyon Özeti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="rezervasyon_ozeti_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="/index.html">Ana Sayfa</a>
+            <a href="/hakkimizda.html">Hakkında</a>
+            <a href="/iletisim.html">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <div class="summary-container">
+            <h2>Rezervasyon Başarıyla Tamamlandı!</h2>
+            
+            <div class="ticket">
+                <div class="ticket-header">
+                    <img id="ticket-movie-image" src="" alt="Film Afişi">
+                    <div class="ticket-info">
+                        <h3 id="ticket-movie-title">Film Adı</h3>
+                        <p><span>Tarih:</span> <span id="ticket-date">-</span></p>
+                        <p><span>Saat:</span> <span id="ticket-time">-</span></p>
+                        <p><span>Koltuklar:</span> <span id="ticket-seats">-</span></p>
+                    </div>
+                </div>
+                
+                <div class="ticket-details">
+                    <div class="detail-row">
+                        <span>Rezervasyon No:</span>
+                        <span id="booking-id">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>İşlem No:</span>
+                        <span id="transaction-id">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Ödeme Yöntemi:</span>
+                        <span id="payment-method">-</span>
+                    </div>
+                    <div class="detail-row total">
+                        <span>Toplam Tutar:</span>
+                        <span id="ticket-total">0 TL</span>
+                    </div>
+                </div>
+
+                <div class="qr-code">
+                    <div class="qr-placeholder">
+                        <div class="qr-box">
+                            <div class="qr-pattern"></div>
+                            <p>QR Kod</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="print-button" class="action-button">Yazdır</button>
+                <button id="home-button" class="action-button primary">Ana Sayfaya Dön</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class BookingSummary {
+            constructor() {
+                this.loadSummary();
+                this.initButtons();
+            }
+
+            loadSummary() {
+                // Get booking info from URL params
+                const urlParams = new URLSearchParams(window.location.search);
+                const bookingId = urlParams.get('bookingId') || 'temp-' + Date.now();
+                const movie = urlParams.get('movie');
+                const date = urlParams.get('date');
+                const time = urlParams.get('time');
+                const seats = urlParams.get('seats');
+                const total = urlParams.get('total');
+
+                // If URL params exist, use them; otherwise load from API
+                if (movie && date && time && seats && total) {
+                    // Use URL params
+                    document.getElementById('ticket-movie-title').textContent = decodeURIComponent(movie);
+                    document.getElementById('ticket-date').textContent = decodeURIComponent(date);
+                    document.getElementById('ticket-time').textContent = decodeURIComponent(time);
+                    document.getElementById('ticket-seats').textContent = decodeURIComponent(seats);
+                    document.getElementById('ticket-total').textContent = total + ' TL';
+                    
+                    // Try to get movie image
+                    fetch('/api/movies/selected')
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('ticket-movie-image').src = data.image || '/images/Deadpool_Wolverine 1.png';
+                        })
+                        .catch(() => {
+                            document.getElementById('ticket-movie-image').src = '/images/Deadpool_Wolverine 1.png';
+                        });
+                } else {
+                    // Load from API
+                    fetch('/api/movies/selected')
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('ticket-movie-image').src = data.image;
+                            document.getElementById('ticket-movie-title').textContent = data.movie;
+                        });
+
+                    fetch('/api/datetime/selected')
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('ticket-date').textContent = data.date || '-';
+                            document.getElementById('ticket-time').textContent = data.time || '-';
+                        });
+
+                    fetch('/api/seats/summary')
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('ticket-seats').textContent = data.selectedSeats.join(', ') || '-';
+                            document.getElementById('ticket-total').textContent = data.totalPrice + ' TL';
+                        });
+                }
+
+                // Set booking details
+                document.getElementById('booking-id').textContent = bookingId.substring(0, 8).toUpperCase();
+                document.getElementById('transaction-id').textContent = 'TXN-' + Date.now();
+                document.getElementById('payment-method').textContent = 'Kredi Kartı';
+            }
+
+            initButtons() {
+                document.getElementById('print-button').addEventListener('click', () => {
+                    window.print();
+                });
+
+                document.getElementById('home-button').addEventListener('click', () => {
+                    window.location.href = '/index.html';
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new BookingSummary();
+        });
+    </script>
+</body>
+</html>

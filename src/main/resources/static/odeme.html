@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX - Ödeme</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="odeme_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="/index.html">Ana Sayfa</a>
+            <a href="/hakkimizda.html">Hakkında</a>
+            <a href="/iletisim.html">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <div class="payment-container">
+            <!-- Sol Taraf: Rezervasyon Özeti -->
+            <div class="booking-summary">
+                <h2>Rezervasyon Özeti</h2>
+                <div class="summary-content">
+                    <div class="movie-preview">
+                        <img id="booking-movie-image" src="" alt="Film Afişi">
+                        <div class="movie-info">
+                            <h3 id="booking-movie-title">Film Adı</h3>
+                            <p><span>Tarih:</span> <span id="booking-date">-</span></p>
+                            <p><span>Saat:</span> <span id="booking-time">-</span></p>
+                            <p><span>Koltuklar:</span> <span id="booking-seats">-</span></p>
+                        </div>
+                    </div>
+                    <div class="price-summary">
+                        <p><span>Toplam Tutar:</span></p>
+                        <p class="total-amount" id="booking-total">0 TL</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Ödeme Formu -->
+            <div class="payment-form-container">
+                <h2>Ödeme Yöntemi</h2>
+                <div class="payment-methods">
+                    <label class="payment-method">
+                        <input type="radio" name="paymentMethod" value="CREDIT_CARD" checked>
+                        <span>Kredi Kartı</span>
+                    </label>
+                    <label class="payment-method">
+                        <input type="radio" name="paymentMethod" value="CASH">
+                        <span>Nakit</span>
+                    </label>
+                    <label class="payment-method">
+                        <input type="radio" name="paymentMethod" value="DIGITAL_WALLET">
+                        <span>Dijital Cüzdan</span>
+                    </label>
+                </div>
+
+                <div id="credit-card-form" class="payment-details">
+                    <h3>Kart Bilgileri</h3>
+                    <input type="text" id="card-number" placeholder="Kart Numarası (16 haneli)" maxlength="16">
+                    <input type="text" id="card-holder" placeholder="Kart Üzerindeki İsim">
+                    <div class="form-row">
+                        <input type="text" id="expiry-date" placeholder="AA/YY" maxlength="5">
+                        <input type="text" id="cvv" placeholder="CVV" maxlength="3">
+                    </div>
+                </div>
+
+                <div id="cash-form" class="payment-details" style="display: none;">
+                    <p class="info-message">Nakit ödeme sinema gişesinde yapılacaktır.</p>
+                </div>
+
+                <div id="digital-wallet-form" class="payment-details" style="display: none;">
+                    <p class="info-message">Dijital cüzdan ile ödeme tamamlanacaktır.</p>
+                </div>
+
+                <button id="pay-button" class="pay-button">Ödemeyi Tamamla</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class PaymentHandler {
+            constructor() {
+                this.loadBookingSummary();
+                this.initPaymentMethods();
+                this.initPaymentButton();
+            }
+
+            loadBookingSummary() {
+                // Load movie info
+                fetch('/api/movies/selected')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('booking-movie-image').src = data.image;
+                        document.getElementById('booking-movie-title').textContent = data.movie;
+                    });
+
+                // Load date/time
+                fetch('/api/datetime/selected')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('booking-date').textContent = data.date || '-';
+                        document.getElementById('booking-time').textContent = data.time || '-';
+                    });
+
+                // Load seat summary
+                fetch('/api/seats/summary')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('booking-seats').textContent = data.selectedSeats.join(', ') || '-';
+                        document.getElementById('booking-total').textContent = data.totalPrice + ' TL';
+                    });
+            }
+
+            initPaymentMethods() {
+                const paymentMethods = document.querySelectorAll('input[name="paymentMethod"]');
+                paymentMethods.forEach(method => {
+                    method.addEventListener('change', (e) => this.switchPaymentMethod(e.target.value));
+                });
+            }
+
+            switchPaymentMethod(method) {
+                document.getElementById('credit-card-form').style.display = 
+                    method === 'CREDIT_CARD' ? 'block' : 'none';
+                document.getElementById('cash-form').style.display = 
+                    method === 'CASH' ? 'block' : 'none';
+                document.getElementById('digital-wallet-form').style.display = 
+                    method === 'DIGITAL_WALLET' ? 'block' : 'none';
+            }
+
+            initPaymentButton() {
+                document.getElementById('pay-button').addEventListener('click', () => this.processPayment());
+            }
+
+            processPayment() {
+                const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+                console.log("=== PAYMENT PROCESS START ===");
+                console.log("Payment method:", paymentMethod);
+                
+                // Get booking details first
+                Promise.all([
+                    fetch('/api/movies/selected').then(r => r.json()),
+                    fetch('/api/datetime/selected').then(r => r.json()),
+                    fetch('/api/seats/summary').then(r => r.json())
+                ]).then(([movieData, dateTimeData, seatData]) => {
+                    console.log("Movie data:", movieData);
+                    console.log("DateTime data:", dateTimeData);
+                    console.log("Seat data:", seatData);
+                    
+                    // Create booking data with payment
+                    const bookingPaymentData = {
+                        // Payment info
+                        paymentMethod: paymentMethod,
+                        amount: seatData.totalPrice,
+                        
+                        // Booking info
+                        movie: movieData.movie,
+                        movieImage: movieData.image,
+                        date: dateTimeData.date,
+                        time: dateTimeData.time,
+                        seats: seatData.selectedSeats,
+                        totalPrice: seatData.totalPrice
+                    };
+
+                    console.log("Booking data:", bookingPaymentData);
+
+                    // Add credit card info if needed
+                    if (paymentMethod === 'CREDIT_CARD') {
+                        bookingPaymentData.cardNumber = document.getElementById('card-number').value;
+                        bookingPaymentData.cardHolderName = document.getElementById('card-holder').value;
+                        bookingPaymentData.expiryDate = document.getElementById('expiry-date').value;
+                        bookingPaymentData.cvv = document.getElementById('cvv').value;
+                    }
+
+                    // Process payment with booking creation
+                    const endpoint = '/api/payment/process-with-booking';
+                    console.log("Sending fetch request to " + endpoint);
+                    console.log("Request body:", JSON.stringify(bookingPaymentData, null, 2));
+                    fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bookingPaymentData)
+                    })
+                    .then(response => {
+                        console.log("Response status:", response.status);
+                        return response.json();
+                    })
+                    .then(paymentResponse => {
+                        console.log("Payment response:", paymentResponse);
+                        if (paymentResponse.success) {
+                            // Redirect to summary page with booking info
+                            const params = new URLSearchParams({
+                                bookingId: paymentResponse.bookingId || paymentResponse.transactionId,
+                                movie: movieData.movie,
+                                date: dateTimeData.date,
+                                time: dateTimeData.time,
+                                seats: seatData.selectedSeats.join(','),
+                                total: seatData.totalPrice
+                            });
+                            window.location.href = '/rezervasyon_ozeti.html?' + params.toString();
+                        } else {
+                            alert('Ödeme başarısız: ' + paymentResponse.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Payment error:', error);
+                        alert('Ödeme işlemi sırasında bir hata oluştu');
+                    });
+                }).catch(error => {
+                    console.error('Error fetching booking details:', error);
+                    alert('Rezervasyon bilgileri alınamadı. Lütfen seçiminizi tamamlayın.');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new PaymentHandler();
+        });
+    </script>
+</body>
+</html>

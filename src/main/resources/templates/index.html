@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/main/resources/static/ana_sayfa_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="#">Sinema</a>
+            <a href="#">Hakkında</a>
+            <a href="#">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <h2>Vizyondakiler</h2>
+        <div class="movie-container">
+            <div class="movie-card" data-movie="Deadpool & Wolverine">
+                <img src="/images/Deadpool_Wolverine 1.png" alt="Deadpool & Wolverine">
+                <p>Deadpool & Wolverine</p>
+            </div>
+            <div class="movie-card" data-movie="Kung Fu Panda 4">
+                <img src="/images/Kung_Fu_Panda_4 1.png" alt="Kung Fu Panda 4">
+                <p>Kung Fu Panda 4</p>
+            </div>
+            <div class="movie-card" data-movie="Ters Yüz 2">
+                <img src="/images/Ters_Yüz_2 1.png" alt="Ters Yüz 2">
+                <p>Ters Yüz 2</p>
+            </div>
+            <div class="movie-card" data-movie="Maymunlar Cehennemi Yeni Krallık">
+                <img src="/images/Maymunlar_Cehennemi_Yeni_Krallık 1.png" alt="Maymunlar Cehennemi Yeni Krallık">
+                <p>Maymunlar Cehennemi Yeni Krallık</p>
+            </div>
+            <div class="movie-card" data-movie="Joker İkili Delilik">
+                <img src="/images/Joker_İkili_Delilik_film_afişi 1.png" alt="Joker İkili Delilik">
+                <p>Joker İkili Delilik</p>
+            </div>
+            <div class="movie-card" data-movie="Çılgın Hırsız 4">
+                <img src="/images/Çılgın_Hırsız_4_afiş 1.png" alt="Çılgın Hırsız 4">
+                <p>Çılgın Hırsız 4</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+		class MovieSelector {
+		    constructor() {
+		        this.initMovieCards();
+		    }
+
+		    initMovieCards() {
+		        const movieCards = document.querySelectorAll('.movie-card');
+		        movieCards.forEach(card => {
+		            card.addEventListener('click', () => this.selectMovie(card));
+		        });
+		    }
+
+			selectMovie(card) {
+			    const selectedMovie = card.dataset.movie;
+			    const selectedMovieImage = card.querySelector('img').src;
+
+				fetch('/api/movies/select', {  // Mutlak yol kullanın
+				    method: 'POST',
+				    headers: {
+				        'Content-Type': 'application/json'
+				    },
+				    body: JSON.stringify({ 
+				        movie: selectedMovie, 
+				        image: selectedMovieImage 
+				    })
+				})
+			    .then(response => {
+			        // Yanıt kontrolü
+			        if (!response.ok) {
+			            // Yanıt gövdesini al
+			            return response.text().then(text => {
+			                throw new Error(text || 'Film seçimi başarısız oldu');
+			            });
+			        }
+			        return response.json();
+			    })
+			    .then(data => {
+			        console.log('Seçilen film:', data);
+			        // Başarılı seçimden sonra bilet bilgileri sayfasına yönlendir
+					window.location.href = '/api/bilet_bilgileri';
+			    })
+			    .catch(error => {
+			        console.error('Hata detayı:', error);
+			        alert('Film seçiminde bir sorun oluştu: ' + error.message);
+			    });
+			}
+		}
+
+		document.addEventListener('DOMContentLoaded', () => {
+		    if (document.querySelector('.movie-container')) {
+		        new MovieSelector();
+		    }
+		});
+
+	</script>
+</body>
+</html>

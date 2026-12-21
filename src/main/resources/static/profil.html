@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineX - Profil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="profil_style.css">
+</head>
+<body>
+    <header>
+        <h1>CineX</h1>
+        <nav>
+            <a href="/index.html">Ana Sayfa</a>
+            <a href="/hakkimizda.html">Hakkında</a>
+            <a href="/iletisim.html">İletişim</a>
+        </nav>
+        <div class="search-bar">
+            <input type="text" placeholder="🔍 Ara">
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-container">
+            <h2>Profilim</h2>
+            
+            <div class="profile-section">
+                <h3>Kullanıcı Bilgileri</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Ad Soyad:</span>
+                        <span class="value" id="user-name">Kullanıcı Adı</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">E-posta:</span>
+                        <span class="value" id="user-email">kullanici@example.com</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Telefon:</span>
+                        <span class="value" id="user-phone">0555 123 4567</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Üyelik Tarihi:</span>
+                        <span class="value">01 Ocak 2024</span>
+                    </div>
+                </div>
+                <button class="edit-button">Bilgileri Düzenle</button>
+            </div>
+
+            <div class="profile-section">
+                <h3>Geçmiş Rezervasyonlar</h3>
+                <div id="booking-history" class="booking-list">
+                    <!-- Rezervasyonlar buraya yüklenecek -->
+                    <div class="booking-item">
+                        <div class="booking-info">
+                            <img src="/images/Deadpool_Wolverine 1.png" alt="Film">
+                            <div class="booking-details">
+                                <h4>Deadpool & Wolverine</h4>
+                                <p>Tarih: 24 Ocak 2025 | Saat: 16:00</p>
+                                <p>Koltuklar: A1, A2, A3</p>
+                                <p>Tutar: 300 TL</p>
+                            </div>
+                        </div>
+                        <div class="booking-actions">
+                            <button class="action-btn cancel">İptal Et</button>
+                            <button class="action-btn view">Detaylar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h3>İptal Edilen Rezervasyonlar</h3>
+                <div id="cancelled-bookings" class="booking-list">
+                    <p class="empty-message">İptal edilen rezervasyon bulunmamaktadır.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class ProfileHandler {
+            constructor() {
+                this.loadBookingHistory();
+                this.initButtons();
+            }
+
+            loadBookingHistory() {
+                // Load booking history from API
+                fetch('/api/bookings/history')
+                    .then(response => response.json())
+                    .then(bookings => {
+                        this.renderBookings(bookings);
+                    })
+                    .catch(error => {
+                        console.error('Error loading bookings:', error);
+                    });
+            }
+
+            renderBookings(bookings) {
+                const historyContainer = document.getElementById('booking-history');
+                if (bookings.length === 0) {
+                    historyContainer.innerHTML = '<p class="empty-message">Henüz rezervasyon bulunmamaktadır.</p>';
+                    return;
+                }
+
+                historyContainer.innerHTML = bookings.map(booking => `
+                    <div class="booking-item">
+                        <div class="booking-info">
+                            <img src="${booking.movieImage || '/images/Deadpool_Wolverine 1.png'}" alt="${booking.movie}">
+                            <div class="booking-details">
+                                <h4>${booking.movie}</h4>
+                                <p>Tarih: ${booking.date} | Saat: ${booking.time}</p>
+                                <p>Koltuklar: ${booking.seats.join(', ')}</p>
+                                <p>Tutar: ${booking.totalPrice} TL</p>
+                                <p class="status" data-status="${booking.status}">${this.getStatusText(booking.status)}</p>
+                            </div>
+                        </div>
+                        <div class="booking-actions">
+                            ${booking.status !== 'CANCELLED' ? 
+                                `<button class="action-btn cancel" data-booking-id="${booking.bookingId}">İptal Et</button>` : 
+                                ''
+                            }
+                            <button class="action-btn view" data-booking-id="${booking.bookingId}">Detaylar</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Add event listeners
+                document.querySelectorAll('.action-btn.cancel').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.cancelBooking(e.target.dataset.bookingId));
+                });
+            }
+
+            getStatusText(status) {
+                const statusMap = {
+                    'PENDING': 'Beklemede',
+                    'CONFIRMED': 'Onaylandı',
+                    'CANCELLED': 'İptal Edildi'
+                };
+                return statusMap[status] || status;
+            }
+
+            cancelBooking(bookingId) {
+                if (confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?')) {
+                    fetch(`/api/bookings/cancel/${bookingId}`, {
+                        method: 'POST'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Rezervasyon başarıyla iptal edildi');
+                            this.loadBookingHistory();
+                        } else {
+                            alert('Rezervasyon iptal edilemedi: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error cancelling booking:', error);
+                        alert('Rezervasyon iptal edilirken bir hata oluştu');
+                    });
+                }
+            }
+
+            initButtons() {
+                document.querySelector('.edit-button')?.addEventListener('click', () => {
+                    alert('Düzenleme özelliği yakında eklenecektir.');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ProfileHandler();
+        });
+    </script>
+</body>
+</html>
